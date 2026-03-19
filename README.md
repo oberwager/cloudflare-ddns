@@ -7,6 +7,7 @@
 [![Image Size](https://ghcr-badge.egpl.dev/oberwager/cloudflare-ddns/size)](https://github.com/oberwager/cloudflare-ddns/pkgs/container/cloudflare-ddns)
 [![License](https://img.shields.io/badge/License-MIT-orange.svg)](https://github.com/oberwager/cloudflare-ddns/blob/main/LICENSE)
 [![Coverage Status](https://coveralls.io/repos/github/oberwager/cloudflare-ddns/badge.svg?branch=main)](https://coveralls.io/github/oberwager/cloudflare-ddns?branch=main)
+[![Total Pulls](https://img.shields.io/badge/dynamic/json?url=https://ghcr-badge.elias.eu.org/api/oberwager/cloudflare-ddns/cloudflare-ddns&query=downloadCount&logo=docker&label=Docker%20Pulls)](https://github.com/oberwager/cloudflare-ddns/pkgs/container/cloudflare-ddns)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-yellow?style=flat-square&logo=buy-me-a-coffee&logoColor=white)](https://www.buymeacoffee.com/lucasobe)
 </div>
 
