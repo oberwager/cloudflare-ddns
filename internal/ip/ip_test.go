@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -179,4 +180,39 @@ func TestGetIPWithRetry(t *testing.T) {
 			t.Fatal("expected error for invalid ip, got nil")
 		}
 	})
+}
+
+func TestGetIPRequestError(t *testing.T) {
+	ctx := context.Background()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	server.Close()
+
+	_, err := getIP(ctx, server.URL)
+	if err == nil || !strings.Contains(err.Error(), "execute request") {
+		t.Errorf("expected execute request error, got %v", err)
+	}
+}
+
+func TestGetIPCancelledContext(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("1.2.3.4"))
+	}))
+	defer server.Close()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	_, err := getIP(ctx, server.URL)
+	if err == nil {
+		t.Fatal("expected error for cancelled context")
+	}
+}
+
+func TestGetIPInvalidURL(t *testing.T) {
+	ctx := context.Background()
+	_, err := getIP(ctx, "://invalid-url")
+	if err == nil || !strings.Contains(err.Error(), "create request") {
+		t.Errorf("expected create request error, got %v", err)
+	}
 }
