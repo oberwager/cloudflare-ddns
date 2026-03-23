@@ -22,11 +22,16 @@ jobs:
       id-token: write
     outputs:
       digest: ${{ steps.build.outputs.digest }}
-      image_tag: ${{ steps.tag_version.outputs.new_tag }}
+      image_tag: ${{ steps.tag_version.outputs.next }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks scan
+        uses: gitleaks/gitleaks-action@v2
 
       - name: Setup Docker buildx
         uses: docker/setup-buildx-action@v4
@@ -41,11 +46,14 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Bump version and push tag
+      - name: Get Next Version
         id: tag_version
-        uses: mathieudutour/github-tag-action@v6.2
+        uses: ietf-tools/semver-action@v1
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ github.token }}
+          branch: main
+          noVersionBumpBehavior: patch
+          noNewCommitBehavior: current
 
       - name: Build and push Docker image
         id: build
@@ -53,21 +61,42 @@ jobs:
         with:
           context: .
           build-args: |
-            VERSION=${{ steps.tag_version.outputs.new_tag }}
+            VERSION=${{ steps.tag_version.outputs.next }}
           push: true
           tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.tag_version.outputs.new_tag }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.tag_version.outputs.next }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
           provenance: mode=max
           sbom: true
 
+      - name: Scan image for vulnerabilities
+        uses: aquasecurity/trivy-action@v0.35.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
+          format: table
+          exit-code: 1
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+
       - name: Sign image with Cosign
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: |
           cosign sign --yes ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${DIGEST}
+
+      - name: Create Release
+        if: steps.tag_version.outputs.next != ''
+        uses: ncipollo/release-action@v1.20.0
+        with:
+          makeLatest: true
+          generateReleaseNotes: true
+          tag: ${{ steps.tag_version.outputs.next }}
+          name: ${{ steps.tag_version.outputs.next }}
+          body: ${{ steps.changelog.outputs.changes }}
+          token: ${{ github.token }}
+
 
   deploy:
     needs: [ build ]
@@ -79,6 +108,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v4.1.0
 
       - name: Tailscale
         uses: tailscale/github-action@v4
@@ -96,6 +128,13 @@ jobs:
           k8s-url: ${{ secrets.K8S_URL }}
           k8s-secret: ${{ secrets.K8S_SA_TOKEN }}
 
+      - name: Verify image signature
+        run: |
+          cosign verify \
+            --certificate-identity "https://github.com/${{ github.workflow_ref }}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ needs.build.outputs.digest }}
+
       - name: Deploy to the Kubernetes cluster
         uses: azure/k8s-deploy@v5
         with:
@@ -104,4 +143,4 @@ jobs:
           manifests: |
             kubernetes
           imagePullSecrets: ghcr-pat
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ needs.build.outputs.image_tag }}
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ needs.build.outputs.digest }}

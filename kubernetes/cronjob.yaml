@@ -12,8 +12,7 @@ data:
           "zone_id": "f7f99e4286738fbdf1800b78d6da7afd",
           "subdomains": [
             {"name": "argus", "proxied": true},
-            {"name": "*", "proxied": true},
-            {"name": "kube.argus", "proxied": false}
+            {"name": "*", "proxied": true}
           ]
         },
         {

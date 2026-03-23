@@ -8,7 +8,7 @@ RUN go mod download || true
 
 COPY . .
 
-RUN CGO_ENABLED=0 GOOS=linux go build -a \
+RUN CGO_ENABLED=0 GOOS=linux go build -buildvcs=false -trimpath \
     -ldflags "-w -s -extldflags '-static' -X 'main.Version=${VERSION}'" \
     -o cloudflare-ddns .
 
