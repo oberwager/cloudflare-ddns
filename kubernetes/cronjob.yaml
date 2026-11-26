@@ -28,6 +28,12 @@ data:
           "subdomains": [
             {"name": "api", "proxied": true}
           ]
+        },
+        {
+          "zone_id": "ff932b59df9d30df513e7a68c14376f3",
+          "subdomains": [
+            {"name": "api", "proxied": true}
+          ]
         }
       ]
     }
