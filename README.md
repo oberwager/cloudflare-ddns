@@ -3,7 +3,7 @@
 <h2>A free, reliable dynamic DNS updater for Cloudflare</h2>
 
 [![Publish Status](https://github.com/oberwager/cloudflare-ddns/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/oberwager/cloudflare-ddns/actions/workflows/docker-publish.yml)
-[![Build Status](https://github.com/oberwager/cloudflare-ddns/actions/workflows/build.yml/badge.svg)](https://github.com/oberwager/cloudflare-ddns/actions/workflows/build.yml)
+[![CI](https://github.com/oberwager/cloudflare-ddns/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/oberwager/cloudflare-ddns/actions/workflows/ci.yml)
 [![Image Size](https://ghcr-badge.egpl.dev/oberwager/cloudflare-ddns/size)](https://github.com/oberwager/cloudflare-ddns/pkgs/container/cloudflare-ddns)
 [![License](https://img.shields.io/badge/License-MIT-orange.svg)](https://github.com/oberwager/cloudflare-ddns/blob/main/LICENSE)
 [![Coverage Status](https://coveralls.io/repos/github/oberwager/cloudflare-ddns/badge.svg?branch=main)](https://coveralls.io/github/oberwager/cloudflare-ddns?branch=main)
